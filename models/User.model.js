@@ -3,48 +3,29 @@ const { Schema, model } = require("mongoose");
 const userSchema = new Schema({
   email: {
     type: String,
-    required: [true, "Email is required."],
-    trim: true,
+    required: true,
     unique: true,
-    match: [/\S+@\S+\.\S+/, "is invalid"],
+    match: [/\S+@\S+\.\S+/, "Invalid email"],
   },
   password: {
-    type: String,
-    required: [true, "Password is required."],
-    match: [
-      /(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{6,}/,
-      "Password must have at least 6 characters and contain at least one number, one lowercase and one uppercase letter.",
-    ],
+    type: String, // optional if using Google auth
   },
-  name: {
-    type: String,
-  },
-  avatarUrl: {
-    type: String,
-    default:
-      "https://res.cloudinary.com/dejhw7aug/image/upload/v1696346771/readCycle-gallery/avatar1_cjxa2p.png",
-  },
-  // isAdmin: {
-  //   type: Boolean,
-  //   default: false,
-  //   required: true,
-  // },
-  favourites: {
-    type: [{ type: Schema.Types.ObjectId, ref: "Product" }],
-  },
+  name: { type: String, required: true },
+  avatarUrl: { type: String, default: "default_avatar_url_here" },
+  role: { type: String, default: "customer" },
+
+  favourites: [
+    {
+      type: Schema.Types.ObjectId,
+      ref: "Restaurant", // or MenuItem if you prefer
+    },
+  ],
 
   cart: [
     {
       _id: false,
-      productId: {
-        type: Schema.Types.ObjectId,
-        ref: "Product",
-      },
-      quantity: {
-        type: Number,
-        required: true,
-        default: 1,
-      },
+      menuItemId: { type: Schema.Types.ObjectId, ref: "MenuItem" },
+      quantity: { type: Number, default: 1, required: true },
     },
   ],
 });
